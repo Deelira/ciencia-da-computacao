@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Agendar Serviço{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Agendar Serviço</h2>
+    <p>Escolha a data e o horário de sua preferência para a realização do serviço.</p>
+
+    {% if servico %}
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h5 class="card-title text-primary">{{ servico.titulo }}</h5>
+            <p class="card-text">{{ servico.descricao }}</p>
+            <p class="card-text mb-0">
+                <strong class="text-success">R$ {{ "%.2f"|format(servico.preco) }}</strong>
+                <span class="text-muted">— Prestador: {{ servico.prestador.nome }}</span>
+            </p>
+        </div>
+    </div>
+    {% endif %}
+
+    <form method="POST" class="mt-4">
+        <div class="mb-3">
+            <label for="data_agendada" class="form-label">Data Desejada:</label>
+            <input type="date" name="data_agendada" id="data_agendada" class="form-control" required>
+        </div>
+
+        <div class="mb-3">
+            <label for="hora_agendada" class="form-label">Hora Desejada:</label>
+            <input type="time" name="hora_agendada" id="hora_agendada" class="form-control" required>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Confirmar Agendamento</button>
+        <a href="{{ url_for('servico.catalogo') }}" class="btn btn-secondary">Cancelar</a>
+    </form>
+</div>
+{% endblock %}

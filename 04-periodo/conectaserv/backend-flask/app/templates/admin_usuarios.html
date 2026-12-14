@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Gerenciar Usuários{% endblock %}
+
+{% block content %}
+<div class="row mt-4">
+    <div class="col-12">
+        <h2>Usuários</h2>
+        <p class="text-muted">Altere o tipo de um usuário ou exclua uma conta. Excluir um usuário também remove os serviços dele e as contratações vinculadas. Não é possível excluir a si mesmo nem o último administrador.</p>
+
+        {% if usuarios %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle bg-white shadow-sm">
+                <thead class="table-dark">
+                    <tr>
+                        <th>ID</th>
+                        <th>Nome</th>
+                        <th>E-mail</th>
+                        <th>Tipo atual</th>
+                        <th>Alterar tipo</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in usuarios %}
+                    <tr>
+                        <td>#{{ u.id }}</td>
+                        <td>{{ u.nome }}</td>
+                        <td>{{ u.email }}</td>
+                        <td><span class="badge bg-secondary">{{ u.tipo.value }}</span></td>
+                        <td>
+                            <form action="{{ url_for('admin.alterar_tipo_usuario', usuario_id=u.id) }}" method="POST" class="d-flex gap-2">
+                                <select name="tipo" class="form-select form-select-sm" required>
+                                    <option value="cliente" {% if u.tipo.value == 'cliente' %}selected{% endif %}>cliente</option>
+                                    <option value="prestador" {% if u.tipo.value == 'prestador' %}selected{% endif %}>prestador</option>
+                                    <option value="admin" {% if u.tipo.value == 'admin' %}selected{% endif %}>admin</option>
+                                </select>
+                                <button type="submit" class="btn btn-sm btn-primary">Salvar</button>
+                            </form>
+                        </td>
+                        <td>
+                            {% if u.id != admin_id %}
+                            <form action="{{ url_for('admin.excluir_usuario', usuario_id=u.id) }}" method="POST" style="display:inline;" onsubmit="return confirm('Excluir o usuário {{ u.nome }}? Os serviços e as contratações dele também serão removidos.');">
+                                <button type="submit" class="btn btn-sm btn-danger">Excluir</button>
+                            </form>
+                            {% else %}
+                            <span class="text-muted"><small>você</small></span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="alert alert-info text-center mt-4">Nenhum usuário cadastrado.</div>
+        {% endif %}
+
+        <div class="mt-4">
+            <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-secondary">Voltar ao Painel do Admin</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

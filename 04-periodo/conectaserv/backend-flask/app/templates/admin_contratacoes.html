@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}Gerenciar Contratações{% endblock %}
+
+{% block content %}
+<div class="row mt-4">
+    <div class="col-12">
+        <h2>Contratações</h2>
+        <p class="text-muted">O admin pode mudar o status seguindo as transições permitidas: pendente → aceito / recusado / cancelado; aceito → concluído / cancelado.</p>
+
+        {% if contratacoes %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle bg-white shadow-sm">
+                <thead class="table-dark">
+                    <tr>
+                        <th>ID</th>
+                        <th>Serviço</th>
+                        <th>Cliente</th>
+                        <th>Prestador</th>
+                        <th>Agendamento</th>
+                        <th>Status</th>
+                        <th>Alterar status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c in contratacoes %}
+                    <tr>
+                        <td>#{{ c.id }}</td>
+                        <td><strong>{{ c.servico.titulo }}</strong></td>
+                        <td>{{ c.cliente.nome }}</td>
+                        <td>{{ c.servico.prestador.nome }}</td>
+                        <td>{{ c.data_agendada.strftime('%d/%m/%Y') }} às {{ c.hora_agendada.strftime('%H:%M') }}</td>
+                        <td><span class="badge bg-secondary">{{ c.status }}</span></td>
+                        <td>
+                            <form action="{{ url_for('admin.alterar_status_contratacao', contratacao_id=c.id) }}" method="POST" class="d-flex gap-2">
+                                <select name="status" class="form-select form-select-sm" required>
+                                    <option value="aceito">aceito</option>
+                                    <option value="recusado">recusado</option>
+                                    <option value="concluido">concluido</option>
+                                    <option value="cancelado">cancelado</option>
+                                </select>
+                                <button type="submit" class="btn btn-sm btn-primary">Salvar</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="alert alert-info text-center mt-4">Nenhuma contratação registrada.</div>
+        {% endif %}
+
+        <div class="mt-4">
+            <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-secondary">Voltar ao Painel do Admin</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
